@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trò chơi Siêu Sao Máy Tính</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom right, #0099ff, #00ccff);
+    color: white;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+  }
+  .question {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+  }
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .answer {
+    background: white;
+    color: black;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .answer.selected {
+    background: #00ff99;
+  }
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #0044ff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>🌟 SIÊU SAO MÁY TÍNH 🌟</h1>
+
+<div id="quiz"></div>
+
+<button id="submitBtn">Hoàn thành</button>
+
+<div id="result"></div>
+
+<script>
+// =================== DỮ LIỆU CÂU HỎI ===================
+const questions = [
+  {
+    text: "CPU là gì?",
+    options: ["Bộ nhớ chính", "Bộ xử lý trung tâm", "Card đồ họa", "Ổ đĩa cứng"],
+    answer: 1
+  },
+  {
+    text: "RAM dùng để làm gì?",
+    options: ["Lưu trữ dữ liệu lâu dài", "Chạy tạm dữ liệu đang dùng", "Lưu video", "Kết nối mạng"],
+    answer: 1
+  },
+  {
+    text: "Hệ điều hành là gì?",
+    options: ["Phần mềm quản lý phần cứng và phần mềm", "Bộ xử lý", "Ổ cứng", "Trò chơi"],
+    answer: 0
+  }
+];
+
+const scriptURL = 'https://script.google.com/macros/s/AKfycbwHs9fRNOsx4qWKM2GPBX9w1v-NU09GJ_si0yY88Zv6FRvOaZDkVFVN0VHUS6XzBdU/exec'; // <-- THAY LINK APPS SCRIPT VÀO ĐÂY
+
+// =================== KHỞI TẠO GIAO DIỆN ===================
+const quizContainer = document.getElementById("quiz");
+const resultDiv = document.getElementById("result");
+let userAnswers = [];
+
+function renderQuiz() {
+  quizContainer.innerHTML = "";
+  questions.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "question";
+    div.innerHTML = `<h3>${i + 1}. ${q.text}</h3>
+      <div class="answers" id="ans${i}"></div>`;
+    quizContainer.appendChild(div);
+
+    const ansDiv = div.querySelector(`#ans${i}`);
+    q.options.forEach((opt, j) => {
+      const span = document.createElement("div");
+      span.className = "answer";
+      span.textContent = opt;
+      span.onclick = () => selectAnswer(i, j);
+      ansDiv.appendChild(span);
+    });
+  });
+}
+
+function selectAnswer(qIndex, aIndex) {
+  const ansDiv = document.getElementById(`ans${qIndex}`);
+  Array.from(ansDiv.children).forEach(a => a.classList.remove("selected"));
+  ansDiv.children[aIndex].classList.add("selected");
+  userAnswers[qIndex] = aIndex;
+}
+
+// =================== KIỂM TRA VÀ GỬI KẾT QUẢ ===================
+document.getElementById("submitBtn").onclick = async () => {
+  let score = 0;
+  questions.forEach((q, i) => {
+    if (userAnswers[i] === q.answer) score++;
+  });
+
+  const percent = Math.round((score / questions.length) * 100);
+  resultDiv.innerHTML = `<h2>Kết quả: ${score}/${questions.length} (${percent}%)</h2>`;
+
+  const name = prompt("Nhập tên của bạn:");
+  if (!name) return;
+
+  const data = {
+    StudentName : name,
+    Correct : score,
+    Percent : percent,
+    Class : userAnswers.join(","),
+  };
+
+  try {
+    const res = await fetch(scriptURL, {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: { "Content-Type": "application/json" }
+    });
+    const text = await res.text();
+    console.log("Gửi dữ liệu thành công:", text);
+    alert("✅ Đã gửi kết quả lên Google Sheet!");
+  } catch (err) {
+    console.error("Lỗi gửi dữ liệu:", err);
+    alert("❌ Không thể gửi kết quả. Kiểm tra lại Apps Script hoặc mạng.");
+  }
+};
+
+renderQuiz();
+</script>
+</body>
+</html>

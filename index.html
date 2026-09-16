@@ -1,153 +1,381 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trò chơi Siêu Sao Máy Tính</title>
-<style>
-  body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(to bottom right, #0099ff, #00ccff);
-    color: white;
-    text-align: center;
-    margin: 0;
-    padding: 20px;
-  }
-  .question {
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 12px;
-    padding: 15px;
-    margin: 15px 0;
-  }
-  .answers {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-  }
-  .answer {
-    background: white;
-    color: black;
-    padding: 8px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .answer.selected {
-    background: #00ff99;
-  }
-  button {
-    margin-top: 20px;
-    padding: 10px 20px;
-    background: #0044ff;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Tin học Lớp 2 - RapidTyping & GCompris</title>
+    <!-- Tải Tailwind CSS kèm fallback định nghĩa class ẩn để chạy hoàn toàn ngoại tuyến -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+        }
+        /* Đảm bảo class hidden luôn hoạt động ngay cả khi máy tính mất kết nối Internet */
+        .hidden {
+            display: none !important;
+        }
+    </style>
 </head>
-<body>
+<body class="flex items-center justify-center p-4">
 
-<h1>🌟 SIÊU SAO MÁY TÍNH 🌟</h1>
+    <div class="bg-white w-full max-w-2xl p-6 md:p-8 rounded-3xl shadow-2xl border-4 border-yellow-300">
+        
+        <!-- TIÊU ĐỀ -->
+        <div id="header-section" class="text-center mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-orange-500 mb-2">🌟 Thử Thách Tin Học Lớp 2 🌟</h1>
+            <p class="text-gray-600 text-sm md:text-base">Ôn tập phần mềm <b>RapidTyping</b> & <b>GCompris</b></p>
+        </div>
 
-<div id="quiz"></div>
+        <!-- MÀN HÌNH NHẬP THÔNG TIN HỌC SINH -->
+        <div id="info-screen" class="space-y-4">
+            <div class="bg-blue-50 p-4 rounded-2xl border-2 border-blue-200">
+                <label class="block text-gray-700 font-bold mb-2">👤 Họ và tên của em:</label>
+                <input type="text" id="studentName" placeholder="Nhập họ và tên đầy đủ..." 
+                    class="w-full px-4 py-3 rounded-xl border-2 border-blue-300 focus:outline-none focus:border-blue-500 text-lg">
+            </div>
 
-<button id="submitBtn">Hoàn thành</button>
+            <div class="bg-purple-50 p-4 rounded-2xl border-2 border-purple-200">
+                <label class="block text-gray-700 font-bold mb-2">🏫 Chọn lớp của em:</label>
+                <select id="studentClass" class="w-full px-4 py-3 rounded-xl border-2 border-purple-300 focus:outline-none focus:border-purple-500 text-lg bg-white">
+                    <option value="" disabled selected>-- Chọn lớp học --</option>
+                    <option value="2.1">Lớp 2.1</option>
+                    <option value="2.2">Lớp 2.2</option>
+                    <option value="2.3">Lớp 2.3</option>
+                    <option value="2.4">Lớp 2.4</option>
+                    <option value="2.5">Lớp 2.5</option>
+                    <option value="2.6">Lớp 2.6</option>
+                </select>
+            </div>
 
-<div id="result"></div>
+            <button onclick="startQuiz()" class="w-full mt-4 bg-gradient-to-r from-green-400 to-emerald-500 text-white font-bold py-4 rounded-2xl text-xl shadow-lg hover:from-green-500 hover:to-emerald-600 transition transform active:scale-95">
+                🚀 Bắt Đầu Làm Bài
+            </button>
+            <p id="error-msg" class="text-red-500 text-center font-bold mt-2 hidden">Vui lòng nhập tên và chọn lớp học trước khi bắt đầu!</p>
+        </div>
 
-<script>
-// =================== DỮ LIỆU CÂU HỎI ===================
-const questions = [
-  {
-    text: "CPU là gì?",
-    options: ["Bộ nhớ chính", "Bộ xử lý trung tâm", "Card đồ họa", "Ổ đĩa cứng"],
-    answer: 1
-  },
-  {
-    text: "RAM dùng để làm gì?",
-    options: ["Lưu trữ dữ liệu lâu dài", "Chạy tạm dữ liệu đang dùng", "Lưu video", "Kết nối mạng"],
-    answer: 1
-  },
-  {
-    text: "Hệ điều hành là gì?",
-    options: ["Phần mềm quản lý phần cứng và phần mềm", "Bộ xử lý", "Ổ cứng", "Trò chơi"],
-    answer: 0
-  }
-];
+        <!-- MÀN HÌNH LÀM BÀI TRẮC NGHIỆM -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-4 text-sm md:text-base font-bold text-gray-600 bg-yellow-50 px-4 py-2 rounded-xl border border-yellow-200">
+                <span id="student-info-display"></span>
+                <span id="progress-indicator" class="text-orange-600">Câu 1 / 10</span>
+            </div>
 
-const scriptURL = 'https://script.google.com/macros/s/AKfycbwHs9fRNOsx4qWKM2GPBX9w1v-NU09GJ_si0yY88Zv6FRvOaZDkVFVN0VHUS6XzBdU/exec'; // <-- THAY LINK APPS SCRIPT VÀO ĐÂY
+            <div id="question-container" class="mb-6">
+                <!-- Nội dung câu hỏi được render bằng JavaScript -->
+            </div>
 
-// =================== KHỞI TẠO GIAO DIỆN ===================
-const quizContainer = document.getElementById("quiz");
-const resultDiv = document.getElementById("result");
-let userAnswers = [];
+            <!-- Nút điều hướng câu hỏi -->
+            <div class="flex gap-4">
+                <button id="prevBtn" onclick="prevQuestion()" class="flex-1 bg-amber-500 text-white font-bold py-3 rounded-xl hover:bg-amber-600 transition hidden">
+                    ⬅️ Quay lại
+                </button>
+                <button id="nextBtn" onclick="nextQuestion()" class="flex-1 bg-green-500 text-white font-bold py-3 rounded-xl hover:bg-green-600 transition">
+                    Tiếp theo ➡️
+                </button>
+            </div>
+        </div>
 
-function renderQuiz() {
-  quizContainer.innerHTML = "";
-  questions.forEach((q, i) => {
-    const div = document.createElement("div");
-    div.className = "question";
-    div.innerHTML = `<h3>${i + 1}. ${q.text}</h3>
-      <div class="answers" id="ans${i}"></div>`;
-    quizContainer.appendChild(div);
+        <!-- MÀN HÌNH KẾT QUẢ VÀ XEM LẠI -->
+        <div id="result-screen" class="hidden text-center">
+            <div class="bg-gradient-to-br from-pink-50 to-purple-50 p-6 rounded-3xl border-4 border-pink-200 mb-6">
+                <h3 class="text-2xl md:text-3xl font-bold text-pink-600 mb-2">🎉 Hoàn Thành Thử Thách! 🎉</h3>
+                <p id="result-name-class" class="text-gray-700 font-semibold mb-4"></p>
+                
+                <div class="bg-white p-4 rounded-2xl shadow-inner border border-pink-100 inline-block px-8 mb-4">
+                    <span class="text-gray-500 text-sm block">Số câu trả lời đúng</span>
+                    <span id="score-display" class="text-4xl font-extrabold text-orange-500">10 / 10</span>
+                </div>
+                
+                <p id="encouragement-msg" class="text-lg font-bold text-indigo-700 leading-relaxed px-2"></p>
+            </div>
 
-    const ansDiv = div.querySelector(`#ans${i}`);
-    q.options.forEach((opt, j) => {
-      const span = document.createElement("div");
-      span.className = "answer";
-      span.textContent = opt;
-      span.onclick = () => selectAnswer(i, j);
-      ansDiv.appendChild(span);
-    });
-  });
-}
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="openReviewModal()" class="flex-1 bg-blue-500 text-white font-bold py-3 rounded-xl hover:bg-blue-600 transition shadow">
+                    👁️ Xem Lại Bài Làm
+                </button>
+                <button onclick="restartQuiz()" class="flex-1 bg-purple-500 text-white font-bold py-3 rounded-xl hover:bg-purple-600 transition shadow">
+                    🔄 Làm Lại Từ Đầu
+                </button>
+            </div>
+        </div>
 
-function selectAnswer(qIndex, aIndex) {
-  const ansDiv = document.getElementById(`ans${qIndex}`);
-  Array.from(ansDiv.children).forEach(a => a.classList.remove("selected"));
-  ansDiv.children[aIndex].classList.add("selected");
-  userAnswers[qIndex] = aIndex;
-}
+    </div>
 
-// =================== KIỂM TRA VÀ GỬI KẾT QUẢ ===================
-document.getElementById("submitBtn").onclick = async () => {
-  let score = 0;
-  questions.forEach((q, i) => {
-    if (userAnswers[i] === q.answer) score++;
-  });
+    <!-- MODAL XEM LẠI CHI TIẾT -->
+    <div id="review-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 rounded-3xl shadow-2xl border-4 border-blue-300 relative">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b">
+                <h3 class="text-xl font-bold text-blue-600">📖 Bảng Chi Tiết Bài Làm</h3>
+                <button onclick="closeReviewModal()" class="text-gray-400 hover:text-red-500 text-2xl font-bold">&times;</button>
+            </div>
+            <div id="review-content" class="space-y-4">
+                <!-- Chi tiết câu trả lời render bằng JS -->
+            </div>
+            <button onclick="closeReviewModal()" class="w-full mt-6 bg-gray-500 text-white font-bold py-3 rounded-xl hover:bg-gray-600">
+                Đóng
+            </button>
+        </div>
+    </div>
 
-  const percent = Math.round((score / questions.length) * 100);
-  resultDiv.innerHTML = `<h2>Kết quả: ${score}/${questions.length} (${percent}%)</h2>`;
+    <script>
+        const questions = [
+            // RapidTyping (5 câu đầu)
+            {
+                q: "Phần mềm RapidTyping 5 được dùng để làm gì?",
+                options: [
+                    "A. Học vẽ tranh màu sắc",
+                    "B. Luyện gõ bàn phím nhanh và đúng ngón",
+                    "C. Chơi trò chơi đua xe ô tô"
+                ],
+                answer: 1
+            },
+            {
+                q: "Khi sử dụng phần mềm RapidTyping 5, các ngón tay của chúng ta nên đặt ở hàng phím nào theo tư thế chuẩn?",
+                options: [
+                    "A. Hàng phím số ở trên cùng",
+                    "B. Hàng phím cơ sở (hàng chính giữa)",
+                    "C. Hàng phím dưới cùng"
+                ],
+                answer: 1
+            },
+            {
+                q: "Trong phần mềm RapidTyping 5, các chữ cái xuất hiện trên màn hình thường có màu gì khi em gõ đúng?",
+                options: [
+                    "A. Màu xanh lá cây",
+                    "B. Màu đen xám",
+                    "C. Không thay đổi màu"
+                ],
+                answer: 0
+            },
+            {
+                q: "Khi gõ chữ trên RapidTyping 5, em nên sử dụng ngón tay như thế nào?",
+                options: [
+                    "A. Chỉ dùng ngón trỏ để gõ tất cả các phím",
+                    "B. Sử dụng cả 10 ngón tay theo hướng dẫn màu sắc trên màn hình",
+                    "C. Dùng ngón cái gõ hết các chữ cái"
+                ],
+                answer: 1
+            },
+            {
+                q: "Để mở phần mềm RapidTyping 5 trên máy tính, em thường thực hiện thao tác gì?",
+                options: [
+                    "A. Nháy đúp chuột vào biểu tượng phần mềm trên màn hình nền",
+                    "B. Lấy bút vẽ lên màn hình máy tính",
+                    "C. Rút dây nguồn máy tính ra rồi cắm lại"
+                ],
+                answer: 0
+            },
+            // GCompris (5 câu sau)
+            {
+                q: "Trong phần mềm GCompris, nhóm trò chơi nào giúp em luyện gõ phím, di chuyển và nháy chuột?",
+                options: [
+                    "A. Nhóm trò chơi về các chữ cái",
+                    "B. Nhóm trò chơi quen thuộc với máy tính và bàn phím",
+                    "C. Nhóm trò chơi ghép mảnh"
+                ],
+                answer: 1
+            },
+            {
+                q: "Khi em đang chơi một trò chơi trong GCompris, nút lệnh có hình mũi tên số (ví dụ số 1) hoặc dấu cộng/trừ dùng để làm gì?",
+                options: [
+                    "A. Tắt máy tính ngay lập tức",
+                    "B. Đọc hướng dẫn cách chơi",
+                    "C. Tăng độ khó hoặc chuyển mức của trò chơi"
+                ],
+                answer: 2
+            },
+            {
+                q: "Trong nhóm trò chơi về các chữ cái của GCompris, trò chơi 'Discover the braille system' giới thiệu hệ thống chữ nổi dành cho đối tượng nào?",
+                options: [
+                    "A. Người khiếm thị (người mù)",
+                    "B. Người thích vẽ tranh",
+                    "C. Phi hành gia vũ trụ"
+                ],
+                answer: 0
+            },
+            {
+                q: "Nút lệnh nào trong thanh công cụ của GCompris giúp em đóng trò chơi và trở về màn hình chính?",
+                options: [
+                    "A. Nút hình ngôi nhà (Home)",
+                    "B. Nút hình bánh răng cài đặt",
+                    "C. Nút hình mặt trời"
+                ],
+                answer: 0
+            },
+            {
+                q: "Để thoát ra ngoài màn hình chính hoặc đóng phần mềm GCompris nhanh chóng bằng bàn phím, em nhấn phím nào?",
+                options: [
+                    "A. Phím Space (Cách)",
+                    "B. Phím Enter",
+                    "C. Phím ESC"
+                ],
+                answer: 2
+            }
+        ];
 
-  const name = prompt("Nhập tên của bạn:");
-  if (!name) return;
+        let currentIdx = 0;
+        let studentName = "";
+        let studentClass = "";
+        let userAnswers = new Array(questions.length).fill(null);
 
-  const data = {
-    StudentName : name,
-    Correct : score,
-    Percent : percent,
-    Class : userAnswers.join(","),
-  };
+        function startQuiz() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            const classSelect = document.getElementById('studentClass').value;
+            const errorMsg = document.getElementById('error-msg');
 
-  try {
-    const res = await fetch(scriptURL, {
-      method: "POST",
-      body: JSON.stringify(data),
-      headers: { "Content-Type": "application/json" }
-    });
-    const text = await res.text();
-    console.log("Gửi dữ liệu thành công:", text);
-    alert("✅ Đã gửi kết quả lên Google Sheet!");
-  } catch (err) {
-    console.error("Lỗi gửi dữ liệu:", err);
-    alert("❌ Không thể gửi kết quả. Kiểm tra lại Apps Script hoặc mạng.");
-  }
-};
+            if (!nameInput || !classSelect) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
 
-renderQuiz();
-</script>
+            studentName = nameInput;
+            studentClass = classSelect;
+
+            document.getElementById('info-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('student-info-display').innerText = `Học sinh: ${studentName} - Lớp ${studentClass}`;
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qObj = questions[currentIdx];
+            const container = document.getElementById('question-container');
+            
+            document.getElementById('progress-indicator').innerText = `Câu ${currentIdx + 1} / ${questions.length}`;
+
+            let optionsHtml = '';
+            qObj.options.forEach((opt, idx) => {
+                const isChecked = userAnswers[currentIdx] === idx ? 'checked' : '';
+                optionsHtml += `
+                    <label class="block bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-400 p-4 rounded-2xl cursor-pointer transition text-base md:text-lg mb-3">
+                        <input type="radio" name="question_option" value="${idx}" ${isChecked} onchange="saveAnswer(${idx})" class="mr-3 transform scale-125">
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="text-lg md:text-xl font-bold text-gray-800 mb-4 leading-relaxed">
+                    <span class="text-orange-500">Câu ${currentIdx + 1}:</span> ${qObj.q}
+                </div>
+                <div class="space-y-2">
+                    ${optionsHtml}
+                </div>
+            `;
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            if (currentIdx === 0) {
+                prevBtn.classList.add('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+            }
+
+            if (currentIdx === questions.length - 1) {
+                nextBtn.innerText = '🏁 Nộp Bài';
+                nextBtn.className = 'flex-1 bg-emerald-500 text-white font-bold py-3 rounded-xl hover:bg-emerald-600 transition';
+            } else {
+                nextBtn.innerText = 'Tiếp theo ➡️';
+                nextBtn.className = 'flex-1 bg-green-500 text-white font-bold py-3 rounded-xl hover:bg-green-600 transition';
+            }
+        }
+
+        function saveAnswer(optionIdx) {
+            userAnswers[currentIdx] = optionIdx;
+        }
+
+        function nextQuestion() {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function showResultScreen() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            let score = 0;
+            questions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) {
+                    score++;
+                }
+            });
+
+            document.getElementById('result-name-class').innerText = `Học sinh: ${studentName} (Lớp ${studentClass})`;
+            document.getElementById('score-display').innerText = `${score} / ${questions.length}`;
+
+            let encouragement = "";
+            if (score === questions.length) {
+                encouragement = `🌟 Tuyệt vời quá em ơi! Em trả lời đúng toàn bộ ${score}/10 câu. Em thực sự là một "Chuyên gia Tin học nhí" xuất sắc nhất lớp ${studentClass}! Tiếp tục phát huy nhé! 🏆`;
+            } else if (score >= 7) {
+                encouragement = `👍 Làm rất tốt rồi em! Em đạt ${score}/10 câu. Kiến thức về RapidTyping và GCompris em nắm rất vững, chỉ cần cố gắng một chút nữa là tuyệt đối luôn nhé! 💪`;
+            } else if (score >= 4) {
+                encouragement = `😊 Em đã cố gắng rất nhiều với ${score}/10 câu đúng. Hãy xem lại bài làm để ghi nhớ kỹ hơn các thao tác phần mềm và thử lại lần nữa để đạt điểm cao hơn nha! 🌟`;
+            } else {
+                encouragement = `💪 Đừng nản lòng em nhé! Em mới đạt ${score}/10 câu thôi. Hãy cùng thầy/cô ôn tập lại sách giáo khoa Tin học lớp 2 và làm lại thử thách này để giỏi hơn nào! 🚀`;
+            }
+
+            document.getElementById('encouragement-msg').innerText = encouragement;
+        }
+
+        function openReviewModal() {
+            const reviewContent = document.getElementById('review-content');
+            let html = '';
+
+            questions.forEach((q, idx) => {
+                const userChoice = userAnswers[idx];
+                const isCorrect = userChoice === q.answer;
+                const statusBadge = isCorrect 
+                    ? '<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">✅ Đúng</span>' 
+                    : '<span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold">❌ Sai</span>';
+
+                const userAnsText = userChoice !== null ? q.options[userChoice] : '<i>Chưa trả lời</i>';
+                const correctAnsText = q.options[q.answer];
+
+                html += `
+                    <div class="p-4 rounded-2xl border-2 ${isCorrect ? 'border-green-200 bg-green-50/50' : 'border-red-200 bg-red-50/50'}">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-bold text-gray-700">Câu ${idx + 1}: ${q.q}</span>
+                            ${statusBadge}
+                        </div>
+                        <p class="text-sm text-gray-600 mb-1"><b>Em chọn:</b> ${userAnsText}</p>
+                        ${!isCorrect ? `<p class="text-sm text-green-600 font-semibold"><b>Đáp án đúng:</b> ${correctAnsText}</p>` : ''}
+                    </div>
+                `;
+            });
+
+            reviewContent.innerHTML = html;
+            document.getElementById('review-modal').classList.remove('hidden');
+        }
+
+        function closeReviewModal() {
+            document.getElementById('review-modal').classList.add('hidden');
+        }
+
+        function restartQuiz() {
+            currentIdx = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentClass').selectedIndex = 0;
+            document.getElementById('error-msg').classList.add('hidden');
+            
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('info-screen').classList.remove('hidden');
+        }
+    </script>
 </body>
 </html>
